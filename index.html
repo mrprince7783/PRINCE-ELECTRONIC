@@ -1,1 +1,141 @@
 
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRINCE ELECTRONIC</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f2f5fa;color:#172b4d}
+header{background:white;padding:18px;box-shadow:0 2px 8px #ddd}
+header h2{margin:0;color:#1765d1}
+.layout{display:flex;min-height:90vh}
+nav{width:220px;background:#12345b;padding:15px}
+nav button{display:block;width:100%;padding:14px;margin:5px 0;border:0;border-radius:7px;background:transparent;color:white;text-align:left;font-size:15px}
+nav button:hover{background:#286bc0}
+main{padding:22px;flex:1;min-width:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px}
+.card,.panel{background:white;padding:20px;border-radius:12px;margin-bottom:15px;box-shadow:0 2px 10px #ddd}
+.card h2{color:#1765d1}
+input{width:100%;padding:12px;margin:8px 0 14px;border:1px solid #ccd5e0;border-radius:7px}
+.action{background:#1765d1;color:white;border:0;padding:12px 20px;border-radius:7px;cursor:pointer}
+table{width:100%;border-collapse:collapse;min-width:450px}
+td,th{padding:12px;text-align:left;border-bottom:1px solid #eee}
+.wrap{overflow:auto}
+.photo{width:50px;height:50px;object-fit:cover}
+.hidden{display:none!important}
+@media(max-width:650px){.layout{display:block}nav{width:100%;display:flex;overflow:auto}nav button{min-width:max-content;width:auto}main{padding:12px}}
+</style>
+</head>
+<body>
+<header>
+<h2>PRINCE ELECTRONIC</h2>
+All Type Electronic & Electrical Solution | 8294428266
+</header>
+
+<div class="layout">
+<nav>
+<button onclick="show('dashboard')">Dashboard</button>
+<button onclick="show('add')">Add Product</button>
+<button onclick="show('products')">Products</button>
+<button onclick="show('inventory')">Inventory</button>
+</nav>
+
+<main>
+<section id="dashboard">
+<h2>Dashboard</h2>
+<div class="cards">
+<div class="card">Total Products<h2 id="total">0</h2></div>
+<div class="card">Total Stock<h2 id="stock">0</h2></div>
+<div class="card">Low Stock<h2 id="low">0</h2></div>
+<div class="card">Total Sales<h2>₹0</h2></div>
+</div>
+<div class="panel">
+<h3>PRINCE ELECTRONIC</h3>
+<p>Near Labha Railway Station, Labha, Katihar, Bihar - 854116</p>
+<p>All Type Electronic & Electrical Solution</p>
+</div>
+</section>
+
+<section id="add" class="hidden">
+<div class="panel">
+<h2>Add New Product</h2>
+<form id="form">
+<label>Product Photo</label>
+<input id="photo" type="file" accept="image/*" capture="environment">
+<img id="preview" class="photo hidden">
+<label>Product Name</label>
+<input id="name" required placeholder="Product Name">
+<label>Category</label>
+<input id="category" placeholder="Category">
+<label>Purchase Price ₹</label>
+<input id="purchase" type="number" value="0">
+<label>Selling Price ₹</label>
+<input id="selling" type="number" value="0">
+<label>Stock</label>
+<input id="quantity" type="number" value="0">
+<button class="action">Save Product</button>
+</form>
+<p id="result"></p>
+</div>
+</section>
+
+<section id="products" class="hidden">
+<div class="panel">
+<h2>Products</h2>
+<div class="wrap"><table>
+<thead><tr><th>Photo</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+</div>
+</section>
+
+<section id="inventory" class="hidden">
+<div class="panel">
+<h2>Inventory</h2>
+<div class="wrap"><table>
+<thead><tr><th>Product</th><th>Stock</th><th>Status</th></tr></thead>
+<tbody id="inventoryRows"></tbody>
+</table></div>
+</div>
+</section>
+</main>
+</div>
+
+<script>
+function show(id){
+document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+}
+const products=[];
+photo.onchange=()=>{
+if(photo.files[0]){
+preview.src=URL.createObjectURL(photo.files[0]);
+preview.classList.remove("hidden");
+}
+};
+form.onsubmit=e=>{
+e.preventDefault();
+products.push({
+name:name.value,category:category.value,
+purchase:Number(purchase.value),
+price:Number(selling.value),stock:Number(quantity.value),
+photo:preview.src
+});
+result.textContent="Product added!";
+form.reset();
+preview.classList.add("hidden");
+render();
+};
+function render(){
+total.textContent=products.length;
+stock.textContent=products.reduce((a,p)=>a+p.stock,0);
+low.textContent=products.filter(p=>p.stock<=5).length;
+rows.innerHTML=products.map(p=>`<tr><td>${p.photo?`<img class="photo" src="${p.photo}">`:"-"}</td><td>${p.name}</td><td>${p.category}</td><td>₹${p.price}</td><td>${p.stock}</td></tr>`).join("");
+inventoryRows.innerHTML=products.map(p=>`<tr><td>${p.name}</td><td>${p.stock}</td><td>${p.stock<=5?"Low Stock":"Available"}</td></tr>`).join("");
+}
+</script>
+</body>
+</html>
+
